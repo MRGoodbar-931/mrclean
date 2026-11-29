@@ -76,6 +76,23 @@ def test_search_template_query_hygiene(tmp_path, template, inputs, msg):
         load_registry(tmp_path)
 
 
+@pytest.mark.parametrize("utc_hour", [0, 9, 10, 23])
+def test_verification_date_valid_in_any_time_zone(tmp_path, monkeypatch, utc_hour):
+    """Regression: an entry dated today in UTC failed on a Pacific laptop at 7:41 PM."""
+    from mrclean.registry import schema
+
+    now = dt.datetime(2026, 11, 29, utc_hour, 41, tzinfo=dt.UTC)
+    monkeypatch.setattr(schema, "_utcnow", lambda: now)
+    # Kiritimati (UTC+14) reaches the next day at 10:00 UTC
+    expected = dt.date(2026, 11, 30) if utc_hour >= 10 else dt.date(2026, 11, 29)
+    assert schema.latest_calendar_date() == expected
+    _write(tmp_path, _entry(last_verified="2026-11-29"))
+    assert load_registry(tmp_path)
+    _write(tmp_path, _entry(last_verified=(expected + dt.timedelta(days=1)).isoformat()))
+    with pytest.raises(RegistryError, match="future"):
+        load_registry(tmp_path)
+
+
 def test_future_verification_date_rejected(tmp_path):
     future = (dt.date.today() + dt.timedelta(days=2)).isoformat()
     _write(tmp_path, _entry(last_verified=future))

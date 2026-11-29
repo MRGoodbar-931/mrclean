@@ -101,6 +101,55 @@ MIGRATIONS: tuple[str, ...] = (
         updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
     );
     """,
+    """
+    CREATE TABLE scan (
+        id INTEGER PRIMARY KEY,
+        started_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        finished_at TEXT
+    );
+    -- One row per (scan, broker, search variant): what was checked and the answer.
+    CREATE TABLE check_result (
+        scan_id INTEGER NOT NULL REFERENCES scan(id),
+        broker_id TEXT NOT NULL,
+        variant TEXT NOT NULL,
+        outcome TEXT NOT NULL CHECK (outcome IN ('found', 'not_found', 'blocked', 'skipped')),
+        checked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        PRIMARY KEY (scan_id, broker_id, variant)
+    );
+    -- A listing of you on a broker; its state drives removal and re-checks.
+    CREATE TABLE listing (
+        id INTEGER PRIMARY KEY,
+        broker_id TEXT NOT NULL,
+        url TEXT NOT NULL UNIQUE,
+        state TEXT NOT NULL DEFAULT 'confirmed',
+        first_seen TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        last_seen TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+    );
+    CREATE TABLE listing_event (
+        listing_id INTEGER NOT NULL REFERENCES listing(id),
+        at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        from_state TEXT,
+        to_state TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT ''
+    );
+    """,
+    # 3: 'gated' outcome (site wants an email, phone, account or payment first).
+    # SQLite can't alter a CHECK constraint, so the table is rebuilt.
+    """
+    CREATE TABLE check_result_v3 (
+        scan_id INTEGER NOT NULL REFERENCES scan(id),
+        broker_id TEXT NOT NULL,
+        variant TEXT NOT NULL,
+        outcome TEXT NOT NULL
+            CHECK (outcome IN ('found', 'not_found', 'blocked', 'gated', 'skipped')),
+        checked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        PRIMARY KEY (scan_id, broker_id, variant)
+    );
+    INSERT INTO check_result_v3 (scan_id, broker_id, variant, outcome, checked_at)
+        SELECT scan_id, broker_id, variant, outcome, checked_at FROM check_result;
+    DROP TABLE check_result;
+    ALTER TABLE check_result_v3 RENAME TO check_result;
+    """,
 )
 
 

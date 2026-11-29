@@ -111,6 +111,8 @@ shows exactly what will be searched. Use `mrclean profile show` and
 mrclean doctor            :: health check
 mrclean registry list     :: brokers, in the order they'll be worked
 mrclean profile variants  :: the exact queries a scan will send
+mrclean scan              :: check each broker for you in your browser (resumable)
+mrclean status            :: what the latest scan found
 ```
 
 Full usage is in [docs/usage.md](docs/usage.md).
