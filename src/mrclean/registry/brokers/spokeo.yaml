@@ -11,9 +11,12 @@ optout:
   url: https://www.spokeo.com/optout
   requires: [listing_url, email]
   verification: [email_link]
+  processing_days: 2
   notes: >-
-    Find your profile first and paste its URL; repeat per profile. Reportedly keeps
+    Find your profile first and paste its URL; one request per listing. The page
+    says requests are processed in 24-48 hours after the email link is clicked. Reportedly keeps
     removed data visible to paid accounts.
 sources:
   - https://github.com/yaelwrites/Big-Ass-Data-Broker-Opt-Out-List
-last_verified: 2026-11-26
+  - https://www.spokeo.com/optout
+last_verified: 2026-11-29

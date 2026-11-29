@@ -8,8 +8,14 @@ search:
 optout:
   method: web_form
   url: https://thatsthem.com/optout
-  requires: [listing_url]
-  notes: Find your listing first. Ignore the Spokeo identity-theft link on the page.
+  requires: [full_name, email, address, city, state, zip, phone]
+  notes: >-
+    One request per record. The form asks for full name, email, street address,
+    city, state, ZIP and phone. Enter only what the listing already shows, and leave the
+    rest blank or use the listing's own values. No CAPTCHA or confirmation step is stated.
+    Ignore the Spokeo identity-theft link on the page.
 sources:
   - https://github.com/yaelwrites/Big-Ass-Data-Broker-Opt-Out-List
-last_verified: 2026-11-26
+  - https://thatsthem.com/optout
+last_verified: 2026-11-29
+verified_live: true

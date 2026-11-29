@@ -11,12 +11,16 @@ optout:
   phone: "877-774-2094"
   alternatives: [phone]
   requires: [full_name, address, email]
+  verification: [email_link]
+  processing_days: 14
   notes: >-
     Upstream marketing-data aggregator that feeds many downstream sites; there is no
     free way to see your own record, so opt out blind. Required fields not stated by
-    the source; confirm on the live form.
+    the source; confirm on the live form. Processing takes up to two weeks after the
+    confirmation email is answered.
 relisting:
   rescan_days: 180
 sources:
   - https://github.com/yaelwrites/Big-Ass-Data-Broker-Opt-Out-List
-last_verified: 2026-11-26
+  - https://www.acxiom.com/optout/
+last_verified: 2026-11-29
