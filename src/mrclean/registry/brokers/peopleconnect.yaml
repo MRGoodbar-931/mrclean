@@ -15,8 +15,11 @@ optout:
   requires: [email]
   verification: [email_link]
   notes: >-
-    One suppression request covers the Intelius-owned sites. You may be asked to
-    confirm a mailing address, phone or old email so they can find the record.
+    Free Suppression Tool: enter an email, click the verification link, then pick your
+    report. Covers name searches on TruthFinder, Instant Checkmate, Intelius and US Search.
+    It does NOT cover phone, address or email reverse-lookup reports, or Classmates.com.
+    Re-check those with reverse lookups and contact privacy@peopleconnect.us if you appear.
 sources:
   - https://github.com/yaelwrites/Big-Ass-Data-Broker-Opt-Out-List
-last_verified: 2026-11-26
+  - https://suppression.peopleconnect.us/login
+last_verified: 2026-11-29

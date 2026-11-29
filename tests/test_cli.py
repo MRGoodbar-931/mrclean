@@ -61,3 +61,11 @@ def test_doctor_failure_lines_say_what_is_wrong(data_dir, fake_keyring, capsys):
     assert "ERR PII commit guard is NOT armed" in out
     assert "ERR profile has no names yet" in out
     assert "ERR PII commit guard is armed" not in out
+
+
+def test_profile_add_rejects_inline_value(data_dir, fake_keyring, capsys):
+    cli.main(["init"])
+    assert cli.main(["profile", "add", "email", "jane.public@example.com"]) == 2
+    err = capsys.readouterr().err
+    assert "answer the prompts" in err
+    assert "jane.public@example.com" not in err

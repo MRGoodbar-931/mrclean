@@ -9,8 +9,16 @@ search:
 optout:
   method: web_form
   url: https://www.smartbackgroundchecks.com/optout
-  requires: [listing_url]
-  notes: Find your listing first. Likely also removes you from PeopleFinders.
+  requires: [first, last, email]
+  verification: [email_link]
+  captcha: true
+  processing_days: 3
+  notes: >-
+    Enter name and email and solve a CAPTCHA; a link is emailed and must be clicked
+    within 24 hours, then a second form and a certification checkbox. Middle name is
+    optional; leave it out. Likely also removes you from PeopleFinders.
 sources:
   - https://github.com/yaelwrites/Big-Ass-Data-Broker-Opt-Out-List
-last_verified: 2026-11-26
+  - https://www.smartbackgroundchecks.com/optout
+last_verified: 2026-11-29
+verified_live: true

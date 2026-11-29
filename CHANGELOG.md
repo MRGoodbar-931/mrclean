@@ -17,6 +17,24 @@ All notable changes to this project are documented here. The format follows
 - Store schema version 2 (scan, check result, listing, listing event tables).
   Existing stores upgrade in place on first open.
 
+### Changed (milestone 2, registry checked against the live sites)
+- SmartBackgroundChecks and That's Them were checked against their live opt-out forms
+  (`verified_live`). SmartBackgroundChecks has a CAPTCHA, so its mode is now `manual`.
+- PeopleConnect's suppression covers name searches only. Phone, email and address
+  lookups still show you, and the notes now say so.
+- Fixed moved opt-out URLs: BeenVerified (`/svc/optout/search/`) and Whitepages
+  (`/suppression-requests`). Whitepages also has a CAPTCHA.
+- Processing times recorded for Spokeo (24-48 h), SmartBackgroundChecks (3 days)
+  and Acxiom (up to 2 weeks).
+- BeenVerified's opt-out, MyLife and Nuwber returned bot-check pages (403) to plain HTTP
+  from a home connection, and are marked as needing your own browser.
+
+### Changed
+- README: Windows-first install steps (run from the repo root, venv activation),
+  a first-run walkthrough, and `profile add` usage with the address field format.
+- `profile add <kind> <value>` now explains that values are prompted for (keeping them
+  out of shell history) instead of failing with a bare argparse error.
+
 ### Added (milestone 1)
 - Broker registry: one strict, schema-validated YAML file per broker, with
   parent/child ordering, an opt-out mode (`auto` / `assisted` / `manual`), query-hygiene
