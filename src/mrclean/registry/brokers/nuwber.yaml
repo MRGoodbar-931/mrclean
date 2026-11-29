@@ -12,6 +12,8 @@ optout:
   alternatives: [email]
   requires: [listing_url, email]
   notes: >-
+    Bot-walled: returned 403 with a challenge page to plain HTTP on 2026-11-29, so open
+    it in your own browser.
     Use "filter by state" to find your person URL. If the form fails, email support
     with a screenshot of the listing.
 sources:
