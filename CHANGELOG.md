@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (milestone 2, registry checked against the live sites)
+- SmartBackgroundChecks and That's Them were checked against their live opt-out forms
+  (`verified_live`). SmartBackgroundChecks has a CAPTCHA, so its mode is now `manual`.
+- PeopleConnect's suppression covers name searches only. Phone, email and address
+  lookups still show you, and the notes now say so.
+- Fixed moved opt-out URLs: BeenVerified (`/svc/optout/search/`) and Whitepages
+  (`/suppression-requests`). Whitepages also has a CAPTCHA.
+- Processing times recorded for Spokeo (24-48 h), SmartBackgroundChecks (3 days)
+  and Acxiom (up to 2 weeks).
+- BeenVerified's opt-out, MyLife and Nuwber returned bot-check pages (403) to plain HTTP
+  from a home connection, and are marked as needing your own browser.
+
 ### Changed
 - README: Windows-first install steps (run from the repo root, venv activation),
   a first-run walkthrough, and `profile add` usage with the address field format.

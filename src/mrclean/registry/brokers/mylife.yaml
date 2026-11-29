@@ -14,6 +14,8 @@ optout:
   requires: [full_name, listing_url]
   verification: [none]
   notes: >-
+    Bot-walled: returned 403 with a challenge page to plain HTTP on 2026-11-29, so open
+    it in your own browser.
     May ask you to create an account or send a driver's license. MRclean never sends
     ID; push back with the profile link only, or skip.
 sources:
