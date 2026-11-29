@@ -152,6 +152,12 @@ _KINDS = ("address", "email", "name", "phone", "username")
 
 
 def _cmd_profile_add(args: argparse.Namespace) -> int:
+    if args.value is not None:
+        raise MRcleanError(
+            f"`profile add {args.kind}` doesn't take a value on the command line (it would end "
+            f"up in your shell history). Run `mrclean profile add {args.kind}` and answer the "
+            "prompts."
+        )
     with Store.open() as store:
         profile = load_profile(store)
         new_identifiers = _add_to(profile, args.kind)
@@ -240,6 +246,7 @@ def build_parser() -> argparse.ArgumentParser:
     prof_sub = prof.add_subparsers(dest="profile_command", required=True)
     add = prof_sub.add_parser("add", help="add an identifier (interactive)")
     add.add_argument("kind", choices=_KINDS)
+    add.add_argument("value", nargs="?", help=argparse.SUPPRESS)
     add.set_defaults(func=_cmd_profile_add)
     prof_sub.add_parser("show", help="print the profile").set_defaults(func=_cmd_profile_show)
     rm = prof_sub.add_parser("remove", help="remove an entry by index (see `show`)")

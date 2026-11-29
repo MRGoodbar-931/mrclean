@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- README: Windows-first install steps (run from the repo root, venv activation),
+  a first-run walkthrough, and `profile add` usage with the address field format.
+- `profile add <kind> <value>` now explains that values are prompted for (keeping them
+  out of shell history) instead of failing with a bare argparse error.
+
 ### Added (milestone 1)
 - Broker registry: one strict, schema-validated YAML file per broker, with
   parent/child ordering, an opt-out mode (`auto` / `assisted` / `manual`), query-hygiene
