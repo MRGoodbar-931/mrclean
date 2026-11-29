@@ -6,10 +6,11 @@ import argparse
 import getpass
 import logging
 import sys
+import webbrowser
 from collections.abc import Sequence
 from pathlib import Path
 
-from mrclean import __version__, pii_guard
+from mrclean import __version__, pii_guard, scan
 from mrclean.errors import MRcleanError
 from mrclean.logging_setup import configure_logging, redactor
 from mrclean.paths import resolve_data_dir
@@ -213,6 +214,102 @@ def _cmd_registry_list(_: argparse.Namespace) -> int:
     return 0
 
 
+# --- scan / status -----------------------------------------------------------------
+
+_OUTCOME_KEYS = {
+    "m": scan.Outcome.FOUND,
+    "n": scan.Outcome.NOT_FOUND,
+    "b": scan.Outcome.BLOCKED,
+    "s": scan.Outcome.SKIPPED,
+}
+
+
+def _ask_outcome() -> scan.Outcome | None:
+    """Return the answer, or None to stop for now."""
+    while True:
+        choice = _ask("  [m] that's me  [n] not listed  [b] blocked  [s] skip  [q] stop").lower()
+        if choice == "q":
+            return None
+        if choice[:1] in _OUTCOME_KEYS:
+            return _OUTCOME_KEYS[choice[:1]]
+        print("  Please answer m, n, b, s or q.")
+
+
+def _ask_listing_urls(broker) -> list[str]:
+    print("  Paste each listing URL that is you, one per line; blank line when done.")
+    urls: list[str] = []
+    while raw := input("  URL: ").strip():
+        try:
+            urls.append(scan.validate_listing_url(broker, raw))
+        except ValueError as exc:
+            print(f"  Not saved: {exc}.")
+    return urls
+
+
+def _searchable_brokers():
+    return [b for b in execution_order(load_registry()) if b.category in scan.SEARCHABLE]
+
+
+def _cmd_scan(args: argparse.Namespace) -> int:
+    brokers = _searchable_brokers()
+    with Store.open() as store:
+        profile = load_profile(store)
+        scan_id, done = scan.open_scan(store)
+        items = scan.plan(brokers, profile, done)
+        if done:
+            print(f"Resuming scan {scan_id}: {len(done)} answer(s) already saved.")
+        print(
+            f"{len(items)} check(s) across {len({i.broker.id for i in items})} broker(s). "
+            "Each answer is saved as you give it; q stops, and `mrclean scan` resumes."
+        )
+        print("Shown on screen only; never logged.")
+        for n, item in enumerate(items, 1):
+            print(f'\n[{n}/{len(items)}] {item.broker.name}: search for "{item.variant}"')
+            if not item.prefilled:
+                print("  Type that search into the page; it isn't pre-filled.")
+            url = item.open_url()
+            if args.open:
+                webbrowser.open(url)
+            else:
+                print(f"  Open: {url}")
+            while True:
+                outcome = _ask_outcome()
+                if outcome is None:
+                    print("Stopped. Run `mrclean scan` to pick up here.")
+                    return 0
+                urls = _ask_listing_urls(item.broker) if outcome is scan.Outcome.FOUND else []
+                if outcome is scan.Outcome.FOUND and not urls:
+                    print("  A match needs at least one listing URL; answer again.")
+                    continue
+                break
+            scan.record(store, scan_id, item, outcome, urls)
+        scan.finish_scan(store, scan_id)
+        print(f"\nScan {scan_id} complete.")
+        _print_status(scan.status(store, brokers, scan_id))
+    return 0
+
+
+def _print_status(rows: list[scan.BrokerStatus]) -> None:
+    print(f"{'broker':<24} {'checked':>7} {'found':>5} {'blocked':>7} {'listings':>8}")
+    for r in rows:
+        print(f"{r.broker_id:<24} {r.checked:>7} {r.found:>5} {r.blocked:>7} {r.listings:>8}")
+
+
+def _cmd_status(_: argparse.Namespace) -> int:
+    with Store.open() as store:
+        row = store.conn.execute(
+            "SELECT id, started_at, finished_at FROM scan ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        if row is None:
+            print("No scans yet. Run `mrclean scan`.")
+            return 0
+        scan_id, started, finished = row
+        state = f"finished {finished}" if finished else "in progress (`mrclean scan` resumes)"
+        print(f"Latest scan {scan_id}: started {started}, {state}.")
+        _print_status(scan.status(store, _searchable_brokers(), scan_id))
+    return 0
+
+
 # --- wiring -----------------------------------------------------------------------
 
 
@@ -259,6 +356,13 @@ def build_parser() -> argparse.ArgumentParser:
         func=_cmd_registry_list
     )
 
+    sc = sub.add_parser("scan", help="check each broker for you, in your browser (resumable)")
+    sc.add_argument(
+        "--no-open", dest="open", action="store_false", help="print links instead of opening them"
+    )
+    sc.set_defaults(func=_cmd_scan)
+    sub.add_parser("status", help="show what the latest scan found").set_defaults(func=_cmd_status)
+
     pii = sub.add_parser("pii", help="manage the pre-commit PII guard")
     pii.add_argument("pii_args", nargs=argparse.REMAINDER)
     pii.set_defaults(func=lambda a: pii_guard.main(a.pii_args))
@@ -290,7 +394,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except MRcleanError as exc:
         log.error("%s", exc)
         return 2
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, EOFError):  # Ctrl+C / Ctrl+Z: answers so far are saved
         return 130
 
 

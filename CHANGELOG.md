@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (milestone 2)
+- Assisted scan (`mrclean scan`): for each people-search broker x search variant,
+  MRclean opens the broker in your browser, you say whether you're listed, and the
+  answer and listing URLs are saved to the encrypted store as you go. Scans resume
+  after a stop. Identical pre-filled searches are asked once. Chosen over automated
+  HTTP scanning after live probes on 2026-11-28 found bot walls or non-automatable
+  search on all seven brokers tested.
+- `mrclean status`: per-broker results of the latest scan and all-time listings.
+- Store schema version 2 (scan, check result, listing, listing event tables).
+  Existing stores upgrade in place on first open.
+
 ### Added (milestone 1)
 - Broker registry: one strict, schema-validated YAML file per broker, with
   parent/child ordering, an opt-out mode (`auto` / `assisted` / `manual`), query-hygiene

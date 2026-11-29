@@ -1,5 +1,6 @@
 import pytest
 
+from mrclean import store as store_mod
 from mrclean.errors import MRcleanError
 from mrclean.profile import Address, Name, NameKind, Profile, load_profile, save_profile
 from mrclean.store import KeyringKeyProvider, StaticKeyProvider, Store, StoreError
@@ -111,7 +112,20 @@ def test_migrations_are_idempotent(tmp_path, keys):
     for _ in range(3):
         with Store.open(db, keys, create=True) as store:
             version = store.conn.execute("PRAGMA user_version").fetchone()[0]
-    assert version == 1
+    assert version == len(store_mod.MIGRATIONS)
+
+
+def test_existing_store_upgrades_in_place_keeping_data(tmp_path, keys, monkeypatch):
+    """A store made by an older release gains new tables without losing rows."""
+    db = tmp_path / "old.db"
+    monkeypatch.setattr(store_mod, "MIGRATIONS", store_mod.MIGRATIONS[:1])
+    with Store.open(db, keys, create=True) as store, store.transaction() as conn:
+        conn.execute("INSERT INTO profile (id, data) VALUES (1, '{}')")
+    monkeypatch.undo()
+    with Store.open(db, keys) as store:
+        assert store.conn.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert store.conn.execute("SELECT data FROM profile").fetchone() == ("{}",)
+        assert store.conn.execute("SELECT count(*) FROM scan").fetchone() == (0,)
 
 
 def test_keyring_provider_never_overwrites(fake_keyring):
