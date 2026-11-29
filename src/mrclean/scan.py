@@ -24,6 +24,7 @@ class Outcome(StrEnum):
     FOUND = "found"
     NOT_FOUND = "not_found"
     BLOCKED = "blocked"  # bot wall or CAPTCHA you couldn't or didn't want to pass
+    GATED = "gated"  # wants an email, phone, account or payment before showing results
     SKIPPED = "skipped"
 
 
@@ -174,6 +175,7 @@ class BrokerStatus:
     checked: int
     found: int
     blocked: int
+    gated: int
     listings: int
 
 
@@ -199,6 +201,7 @@ def status(store: Store, brokers: list[Broker], scan_id: int | None = None) -> l
                 checked=sum(counts.values()),
                 found=counts[Outcome.FOUND],
                 blocked=counts[Outcome.BLOCKED],
+                gated=counts[Outcome.GATED],
                 listings=listings,
             )
         )

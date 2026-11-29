@@ -226,6 +226,7 @@ _OUTCOME_KEYS = {
     "m": scan.Outcome.FOUND,
     "n": scan.Outcome.NOT_FOUND,
     "b": scan.Outcome.BLOCKED,
+    "g": scan.Outcome.GATED,
     "s": scan.Outcome.SKIPPED,
 }
 
@@ -233,12 +234,14 @@ _OUTCOME_KEYS = {
 def _ask_outcome() -> scan.Outcome | None:
     """Return the answer, or None to stop for now."""
     while True:
-        choice = _ask("  [m] that's me  [n] not listed  [b] blocked  [s] skip  [q] stop").lower()
+        choice = _ask(
+            "  [m] that's me  [n] not listed  [b] blocked  [g] gated  [s] skip  [q] stop"
+        ).lower()
         if choice == "q":
             return None
         if choice[:1] in _OUTCOME_KEYS:
             return _OUTCOME_KEYS[choice[:1]]
-        print("  Please answer m, n, b, s or q.")
+        print("  Please answer m, n, b, g, s or q.")
 
 
 def _ask_listing_urls(broker) -> list[str]:
@@ -269,6 +272,10 @@ def _cmd_scan(args: argparse.Namespace) -> int:
             "Each answer is saved as you give it; q stops, and `mrclean scan` resumes."
         )
         print("Shown on screen only; never logged.")
+        print(
+            "Never give a site an email, phone, account or payment to see results: answer\n"
+            "g (gated). b (blocked) is for bot checks and CAPTCHAs you don't want to pass."
+        )
         for n, item in enumerate(items, 1):
             print(f'\n[{n}/{len(items)}] {item.broker.name}: search for "{item.variant}"')
             if not item.prefilled:
@@ -296,9 +303,12 @@ def _cmd_scan(args: argparse.Namespace) -> int:
 
 
 def _print_status(rows: list[scan.BrokerStatus]) -> None:
-    print(f"{'broker':<24} {'checked':>7} {'found':>5} {'blocked':>7} {'listings':>8}")
+    print(f"{'broker':<24} {'checked':>7} {'found':>5} {'blocked':>7} {'gated':>5} {'listings':>8}")
     for r in rows:
-        print(f"{r.broker_id:<24} {r.checked:>7} {r.found:>5} {r.blocked:>7} {r.listings:>8}")
+        print(
+            f"{r.broker_id:<24} {r.checked:>7} {r.found:>5} {r.blocked:>7} {r.gated:>5}"
+            f" {r.listings:>8}"
+        )
 
 
 def _cmd_status(_: argparse.Namespace) -> int:

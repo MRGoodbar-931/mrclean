@@ -133,6 +133,23 @@ MIGRATIONS: tuple[str, ...] = (
         note TEXT NOT NULL DEFAULT ''
     );
     """,
+    # 3: 'gated' outcome (site wants an email, phone, account or payment first).
+    # SQLite can't alter a CHECK constraint, so the table is rebuilt.
+    """
+    CREATE TABLE check_result_v3 (
+        scan_id INTEGER NOT NULL REFERENCES scan(id),
+        broker_id TEXT NOT NULL,
+        variant TEXT NOT NULL,
+        outcome TEXT NOT NULL
+            CHECK (outcome IN ('found', 'not_found', 'blocked', 'gated', 'skipped')),
+        checked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        PRIMARY KEY (scan_id, broker_id, variant)
+    );
+    INSERT INTO check_result_v3 (scan_id, broker_id, variant, outcome, checked_at)
+        SELECT scan_id, broker_id, variant, outcome, checked_at FROM check_result;
+    DROP TABLE check_result;
+    ALTER TABLE check_result_v3 RENAME TO check_result;
+    """,
 )
 
 

@@ -14,6 +14,9 @@ All notable changes to this project are documented here. The format follows
   HTTP scanning after live probes on 2026-11-28 found bot walls or non-automatable
   search on all seven brokers tested.
 - `mrclean status`: per-broker results of the latest scan and all-time listings.
+- Scan answer `g` (gated) for sites that want an email, phone, account or payment
+  before showing results, and a prompt not to hand one over. Store schema version 3
+  rebuilds the check table to allow it, keeping answers already given.
 - Store schema version 2 (scan, check result, listing, listing event tables).
   Existing stores upgrade in place on first open.
 

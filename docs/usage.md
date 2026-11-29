@@ -30,7 +30,11 @@ search pages and CAPTCHAs. MRclean doesn't try to get around that. Instead,
    pre-filled; otherwise type it in. (A pre-filled search puts those words in your
    browser history.)
 2. You answer: `m` it's me, `n` not listed, `b` blocked (bot wall or CAPTCHA you
-   didn't want to pass), `s` skip, or `q` stop for now.
+   didn't want to pass), `g` gated, `s` skip, or `q` stop for now.
+
+   **Gated** means the site wants an email, phone number, account or payment before it
+   shows results. Never hand one over to search: it gives the broker a new identifier
+   tied to your name. Answer `g` and move on. Gated brokers still get an opt-out.
 3. On `m`, paste the URL of each listing that is you, one per line, then a blank
    line. Only `https` links on that broker's own domain are accepted, which catches
    paste mistakes. A match needs at least one URL, because removal needs it.

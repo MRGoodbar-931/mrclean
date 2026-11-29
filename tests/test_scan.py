@@ -155,7 +155,7 @@ def test_cli_scan_stops_and_resumes(data_dir, fake_keyring, monkeypatch, capsys)
     out = capsys.readouterr().out
     assert "finished" in out
     line = next(ln for ln in out.splitlines() if ln.startswith(first.id + " "))
-    assert line.split()[1:] == ["2", "1", "0", "1"]
+    assert line.split()[1:] == ["2", "1", "0", "0", "1"]
 
     # nothing personal reached the log
     log_text = "".join(p.read_text() for p in (data_dir / "logs").glob("*.log*"))
@@ -164,13 +164,13 @@ def test_cli_scan_stops_and_resumes(data_dir, fake_keyring, monkeypatch, capsys)
 
 def test_cli_match_without_url_asks_again(data_dir, fake_keyring, monkeypatch, capsys):
     _cli_setup(monkeypatch)
-    _answers(monkeypatch, "m", "", "x", "b", "q")
+    _answers(monkeypatch, "m", "", "x", "g", "q")
     assert cli.main(["scan", "--no-open"]) == 0
     out = capsys.readouterr().out
     assert "needs at least one listing URL" in out and "Please answer" in out
-    assert "Open: https://" in out
+    assert "Open: https://" in out and "Never give a site an email" in out
     with Store.open() as s:
-        assert s.conn.execute("SELECT outcome FROM check_result").fetchall() == [("blocked",)]
+        assert s.conn.execute("SELECT outcome FROM check_result").fetchall() == [("gated",)]
 
 
 def test_cli_status_before_any_scan(data_dir, fake_keyring, capsys):
