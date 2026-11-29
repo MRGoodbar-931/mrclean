@@ -25,6 +25,21 @@ class Category(StrEnum):
     UPSTREAM = "upstream"
 
 
+# The furthest-ahead time zone (UTC+14). A date is only "in the future" if no
+# place on Earth has reached it yet, so registry entries written in one zone
+# validate everywhere (e.g. dated in UTC, checked in Pacific the evening before).
+_MAX_UTC_OFFSET = dt.timedelta(hours=14)
+
+
+def _utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.UTC)
+
+
+def latest_calendar_date() -> dt.date:
+    """The latest calendar date currently in effect anywhere."""
+    return (_utcnow() + _MAX_UTC_OFFSET).date()
+
+
 class SearchMethod(StrEnum):
     HTTP = "http"
     BROWSER = "browser"
@@ -168,7 +183,7 @@ class Broker(BaseModel):
     def _check(self) -> Self:
         if self.parent == self.id:
             raise ValueError("a broker can't be its own parent")
-        if self.last_verified > dt.date.today():
+        if self.last_verified > latest_calendar_date():
             raise ValueError("last_verified is in the future")
         return self
 

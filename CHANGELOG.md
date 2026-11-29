@@ -55,6 +55,9 @@ All notable changes to this project are documented here. The format follows
   log redactor learns profile literals on every run.
 
 ### Fixed
+- The registry rejected entries dated today in UTC when run in a time zone still on
+  the previous day (e.g. Pacific evenings), failing `doctor`, `scan` and 13 tests.
+  A `last_verified` date now counts as future only if no time zone has reached it.
 - Windows: the default data dir moved from `%LOCALAPPDATA%\mrclean` to
   `%USERPROFILE%\.mrclean`. Packaged (MSIX) apps such as the Claude desktop app
   have AppData writes silently redirected into a private container, so a terminal
